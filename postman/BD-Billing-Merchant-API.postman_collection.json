@@ -1,0 +1,352 @@
+{
+  "info": {
+    "name": "BD Billing Platform - Merchant API",
+    "description": "Merchant integration collection for BD Billing Platform (platform-owned SSLCommerz model). Set {{merchant_secret_key}} first.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "b3f6b5b2-0f90-4af0-9469-48d7e4d4f9f1"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{merchant_secret_key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "merchant_secret_key", "value": "" },
+    { "key": "customer_id", "value": "" },
+    { "key": "plan_id", "value": "" },
+    { "key": "plan_price_id", "value": "" },
+    { "key": "subscription_id", "value": "" },
+    { "key": "invoice_id", "value": "" },
+    { "key": "payment_link_id", "value": "" },
+    { "key": "payment_link_token", "value": "" },
+    { "key": "transaction_id", "value": "" },
+    { "key": "api_key_id", "value": "" },
+    { "key": "merchant_webhook_url", "value": "https://webhook.site/your-uuid" }
+  ],
+  "item": [
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "Create Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.id) { pm.collectionVariables.set('customer_id', String(json.data.id)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Customer\",\n  \"email\": \"postman.customer@example.com\",\n  \"phone\": \"01700000000\",\n  \"external_id\": \"cust_postman_001\",\n  \"meta\": {\n    \"source\": \"postman\"\n  }\n}"
+            },
+            "url": "{{base_url}}/api/v1/merchant/customers"
+          }
+        },
+        {
+          "name": "List Customers",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/merchant/customers"
+          }
+        },
+        {
+          "name": "Get Customer",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/merchant/customers/{{customer_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Plans",
+      "item": [
+        {
+          "name": "Create Plan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.id) { pm.collectionVariables.set('plan_id', String(json.data.id)); }",
+                  "if (json?.data?.prices?.[0]?.id) { pm.collectionVariables.set('plan_price_id', String(json.data.prices[0].id)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Starter Monthly\",\n  \"code\": \"STARTER_MONTHLY_POSTMAN\",\n  \"description\": \"Starter monthly plan from Postman\",\n  \"trial_days\": 7,\n  \"grace_period_days\": 3,\n  \"is_active\": true,\n  \"price\": 499,\n  \"currency\": \"BDT\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/merchant/plans"
+          }
+        },
+        {
+          "name": "List Plans",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/merchant/plans"
+          }
+        },
+        {
+          "name": "Get Plan",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/merchant/plans/{{plan_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Subscriptions",
+      "item": [
+        {
+          "name": "Create Subscription",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.subscription?.id) { pm.collectionVariables.set('subscription_id', String(json.subscription.id)); }",
+                  "if (json?.invoice_id) { pm.collectionVariables.set('invoice_id', String(json.invoice_id)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{customer_id}},\n  \"plan_id\": {{plan_id}},\n  \"plan_price_id\": {{plan_price_id}},\n  \"external_id\": \"sub_postman_001\",\n  \"billing_mode\": \"invoice_based\",\n  \"create_invoice_now\": true,\n  \"due_in_days\": 0\n}"
+            },
+            "url": "{{base_url}}/api/v1/merchant/subscriptions"
+          }
+        },
+        {
+          "name": "List Subscriptions",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/merchant/subscriptions"
+          }
+        },
+        {
+          "name": "Get Subscription",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/merchant/subscriptions/{{subscription_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payment Links",
+      "item": [
+        {
+          "name": "Create One-time Payment Link",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.id) { pm.collectionVariables.set('payment_link_id', String(json.data.id)); }",
+                  "if (json?.data?.token) { pm.collectionVariables.set('payment_link_token', String(json.data.token)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{customer_id}},\n  \"title\": \"One-time setup fee\",\n  \"amount\": 1000,\n  \"currency\": \"BDT\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/merchant/payment-links"
+          }
+        },
+        {
+          "name": "Create Renewal Payment Link (Invoice)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/merchant/payment-links/renewal/{{invoice_id}}"
+          }
+        },
+        {
+          "name": "List Payment Links",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/merchant/payment-links"
+          }
+        },
+        {
+          "name": "Get Payment Link",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/merchant/payment-links/{{payment_link_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invoices",
+      "item": [
+        {
+          "name": "List Invoices",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/merchant/invoices"
+          }
+        },
+        {
+          "name": "Get Invoice",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/merchant/invoices/{{invoice_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "List Transactions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.[0]?.id) { pm.collectionVariables.set('transaction_id', String(json.data[0].id)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/merchant/transactions"
+          }
+        },
+        {
+          "name": "Get Transaction",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/merchant/transactions/{{transaction_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhooks",
+      "item": [
+        {
+          "name": "Configure Webhook Endpoint",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"{{merchant_webhook_url}}\",\n  \"status\": \"active\",\n  \"events\": [\n    \"payment.succeeded\",\n    \"payment.failed\",\n    \"invoice.paid\",\n    \"invoice.payment_failed\",\n    \"subscription.activated\",\n    \"subscription.renewed\",\n    \"subscription.canceled\"\n  ]\n}"
+            },
+            "url": "{{base_url}}/api/v1/merchant/webhooks"
+          }
+        },
+        {
+          "name": "List Webhook Endpoints + Deliveries",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/merchant/webhooks"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Merchant API Keys",
+      "item": [
+        {
+          "name": "Create API Key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.id) { pm.collectionVariables.set('api_key_id', String(json.data.id)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Key\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/merchant/api-keys"
+          }
+        },
+        {
+          "name": "List API Keys",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/merchant/api-keys"
+          }
+        },
+        {
+          "name": "Rotate API Key",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/merchant/api-keys/{{api_key_id}}/rotate"
+          }
+        },
+        {
+          "name": "Revoke API Key",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/merchant/api-keys/{{api_key_id}}/revoke"
+          }
+        }
+      ]
+    }
+  ]
+}
